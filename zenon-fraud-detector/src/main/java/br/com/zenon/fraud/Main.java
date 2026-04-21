@@ -13,6 +13,7 @@ public class Main {
 
         IO.println(transactions.size());
 
+        /*
         FraudAnalyzer fa = new FraudAnalyzer();
         fa.printFraudsCount(transactions);
         fa.printTop3FraudsAmounts(transactions);
@@ -20,6 +21,55 @@ public class Main {
         fa.printTotalLoss(transactions);
         fa.printFraudsByType(transactions);
 
-        //transactions.forEach(IO::println);
+
+         */
+
+        TransactionListRepositoryImp listRepository = new TransactionListRepositoryImp(transactions);
+        long startTime = System.nanoTime();
+        String existingOriginName = "C1231006815";
+        listRepository.getTransactionByName(existingOriginName)
+                .ifPresentOrElse(IO::println, ()-> IO.println("LISTA - Transação não encontrada para o cliente " + existingOriginName));
+        long estimatedTime = System.nanoTime() - startTime;
+        System.out.println("Duração da busca (ms): " + estimatedTime/1_000_000.0);
+
+        String notFoundOriginName = "C12345";
+        startTime = System.nanoTime();
+        listRepository.getTransactionByName(notFoundOriginName)
+                .ifPresentOrElse(IO::println, ()-> IO.println("LISTA - Transação não encontrada para o cliente " + notFoundOriginName));
+        estimatedTime = System.nanoTime() - startTime;
+        System.out.println("Duração da busca(ms): " + estimatedTime/1_000_000.0);
+
+
+        startTime = System.nanoTime();
+        String lastOrigingName = "C1868032458";
+        listRepository.getTransactionByName(lastOrigingName)
+                .ifPresentOrElse(IO::println, ()-> IO.println("LISTA - Transação não encontrada para o cliente " + lastOrigingName));
+        estimatedTime = System.nanoTime() - startTime;
+        System.out.println("Duração da busca(ms): " + estimatedTime/1_000_000.0);
+
+        TransactionMapRepositoryImpl mapRepository = new TransactionMapRepositoryImpl(transactions);
+
+        startTime = System.nanoTime();
+        String existingOriginName2 = "C1231006815";
+        mapRepository.getTransactionByName(existingOriginName2)
+                .ifPresentOrElse(IO::println, ()-> IO.println("MAP - Transação não encontrada para o cliente " + existingOriginName2));
+        estimatedTime = System.nanoTime() - startTime;
+        System.out.println("Duração da busca (ms): " + estimatedTime/1_000_000.0);
+
+        String notFoundOriginName2 = "C12345";
+        startTime = System.nanoTime();
+        mapRepository.getTransactionByName(notFoundOriginName2)
+                .ifPresentOrElse(IO::println, ()-> IO.println("MAP - Transação não encontrada para o cliente " + notFoundOriginName2));
+        estimatedTime = System.nanoTime() - startTime;
+        System.out.println("Duração da busca(ms): " + estimatedTime/1_000_000.0);
+
+
+        startTime = System.nanoTime();
+        String lastOrigingName2 = "C1868032458";
+        mapRepository.getTransactionByName(lastOrigingName2)
+                .ifPresentOrElse(IO::println, ()-> IO.println("MAP - Transação não encontrada para o cliente " + lastOrigingName2));
+        estimatedTime = System.nanoTime() - startTime;
+        System.out.println("Duração da busca(ms): " + estimatedTime/1_000_000.0);
+
     }
 }
