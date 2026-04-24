@@ -31,9 +31,9 @@ public class FraudAnalyzer {
     }
 
     public void printTotalLoss(List<Transaction> transactions) {
-        Optional<BigDecimal> loss = fraudStream(transactions)
+        Optional<BigDecimal> loss = Optional.of(fraudStream(transactions)
                 .map(Transaction::amount)
-                .reduce(BigDecimal::add);
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
         System.out.println("Pejuízo total: " + loss.get());
     }
 
