@@ -17,7 +17,12 @@ public class TransactionMapRepositoryImpl implements TransactionRepository {
 
     @Override
 
-    public Optional<Transaction> getTransactionByName(String name) {
+    public Optional<Transaction> findByOriginName(String name) {
         return Optional.ofNullable(transactionsByOriginName.get(name));
+    }
+
+    @Override
+    public boolean save(Transaction transaction) {
+        return false;
     }
 }

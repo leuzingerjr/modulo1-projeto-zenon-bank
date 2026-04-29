@@ -13,7 +13,7 @@ public class TransactionListRepositoryImp implements TransactionRepository {
     }
 
     @Override
-    public Optional<Transaction> getTransactionByName(String name) {
+    public Optional<Transaction> findByOriginName(String name) {
         long count = transactionList.stream()
                 .filter(t->t.origin().name().equals(name))
                 .count();
@@ -21,5 +21,10 @@ public class TransactionListRepositoryImp implements TransactionRepository {
         return transactionList.stream()
                 .filter(t->t.origin().name().equals(name))
                 .findFirst();
+    }
+
+    @Override
+    public boolean save(Transaction transaction) {
+        return false;
     }
 }
