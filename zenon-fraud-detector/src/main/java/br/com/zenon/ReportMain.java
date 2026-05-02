@@ -1,6 +1,6 @@
-package br.com.zenon.fraud;
+package br.com.zenon;
 
-import br.com.zenon.fraud.TransactionReport.Statistics;
+import br.com.zenon.TransactionReport.Statistics;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;

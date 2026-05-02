@@ -1,21 +1,16 @@
-package br.com.zenon.fraud;
+package br.com.zenon;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
 public class TransactionDAO {
-    private final Connection connection;
     public static final int JDBC_BATCH_SIZE = 2_000;
     public static long threadCount = 0;
 
-    public TransactionDAO() {
-        try {
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/zenon?rewriteBatchedStatements=true", "root", "senha123");
-        } catch (SQLException e) {
-            throw new RuntimeException("Error to connect to database: " + e);
-        }
-    }
 
     public Optional<Transaction> getTransactionByName(String name) {
         String query = """
@@ -27,7 +22,9 @@ public class TransactionDAO {
                 LIMIT 1
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+        try (Connection conn = ConnectionFactory.getConnection();
+              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, name);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -67,7 +64,8 @@ public class TransactionDAO {
         String query = "INSERT INTO transactions (step, type, amount, name_orig, old_balance_orig, new_balance_orig, name_dest, old_balance_dest," +
                 "new_balance_dest, is_fraud, is_flagged_fraud) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (PreparedStatement ps = connection.prepareStatement(query)) {
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
 
             prepareStatement(t, ps);
             return ps.execute();
@@ -86,33 +84,33 @@ public class TransactionDAO {
         String query = "INSERT INTO transactions (step, type, amount, name_orig, old_balance_orig, new_balance_orig, name_dest, old_balance_dest," +
                 "new_balance_dest, is_fraud, is_flagged_fraud) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         long id = Thread.currentThread().getId();
-        try{
-            connection.setAutoCommit(false);
+        try(Connection conn = ConnectionFactory.getConnection()){
+            conn.setAutoCommit(false);
                 int count = 0;
-                try (PreparedStatement ps = connection.prepareStatement(query)) {
+                try (PreparedStatement ps = conn.prepareStatement(query)) {
                     for(Transaction t : transactions) {
                         startTime = System.nanoTime();
                         prepareStatement(t, ps);
                         ps.addBatch();
                         count++;
                         if(count % JDBC_BATCH_SIZE == 0) {
-                            //System.out.println("Running " + count + "º batch...");
+                            System.out.println("Running " + count + "º batch...");
                             ps.executeBatch();
-                            connection.commit();
+                            conn.commit();
                             estimatedTime = System.nanoTime() - startTime;
                             System.out.println("Thread id: " + id + " - " + count + "º insertion duration: " + estimatedTime/1_000_000.0);
                         }
                     }
 
                     ps.executeBatch();
-                    connection.commit();
+                    conn.commit();
                     estimatedTime = System.nanoTime() - startTime;
 
                     System.out.println("Running final batch - Thread count: " + threadCount + " - Thread_id: " + id
                     + " - duration: " + estimatedTime/1_000_000.0) ;
 
                 } catch (SQLException e) {
-                    connection.rollback();
+                    conn.rollback();
                     System.out.println("saveAll exception: " + e.getMessage());
                 }
 

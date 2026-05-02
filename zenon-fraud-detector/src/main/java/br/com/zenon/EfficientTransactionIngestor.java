@@ -1,4 +1,4 @@
-package br.com.zenon.fraud;
+package br.com.zenon;
 
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -8,18 +8,21 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 public class EfficientTransactionIngestor {
 
     public static final int FRAUD_LIMIT = 40_000;
-    public static final int BATCH_SIZE = 4_000;
+    public static final int BATCH_SIZE = 10_000;
+
+    private final Semaphore dbPermits = new Semaphore(100);
 
     public void readAsBatch(String fileName, Consumer<List<Transaction>> batchConsumer) {
         Path path = Path.of(fileName);
-        try (ExecutorService executor =Executors.newFixedThreadPool(10);
-             Stream<String> lines = Files.lines(path).skip(1).limit(FRAUD_LIMIT)) {
+        try (ExecutorService executor =Executors.newVirtualThreadPerTaskExecutor();
+             Stream<String> lines = Files.lines(path).skip(1)) {
             int count = 0;
             var iterator = lines.iterator();
             List<String> lineBatch = new ArrayList<>(BATCH_SIZE);
@@ -55,7 +58,20 @@ public class EfficientTransactionIngestor {
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .toList();
-        batchConsumer.accept(transactionBatch);
+
+        try{
+            dbPermits.acquire();
+            try{
+                batchConsumer.accept(transactionBatch);
+            }
+            finally {
+                dbPermits.release();
+            }
+        }
+        catch(InterruptedException e){
+            Thread.currentThread().interrupt();
+        }
+
     }
 
 

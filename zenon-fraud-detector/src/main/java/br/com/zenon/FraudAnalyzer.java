@@ -1,4 +1,4 @@
-package br.com.zenon.fraud;
+package br.com.zenon;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
