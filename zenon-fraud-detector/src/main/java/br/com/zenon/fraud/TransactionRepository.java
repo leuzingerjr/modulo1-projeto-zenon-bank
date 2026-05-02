@@ -4,8 +4,8 @@ import java.util.Optional;
 
 public interface TransactionRepository {
 
-    public Optional<Transaction> findByOriginName(String name);
+    Optional<Transaction> findByOriginName(String name);
 
-    public boolean save(Transaction transaction);
+    boolean save(Transaction transaction);
 
 }

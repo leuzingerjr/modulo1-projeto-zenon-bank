@@ -1,10 +1,11 @@
 package br.com.zenon.fraud;
 
+import java.util.List;
 import java.util.Optional;
 
 public class TransactionSQLRepository implements TransactionRepository {
 
-    private TransactionDAO transactionDAO;
+    private static TransactionDAO transactionDAO;
 
     public TransactionSQLRepository() {
         transactionDAO = new TransactionDAO();
@@ -18,5 +19,9 @@ public class TransactionSQLRepository implements TransactionRepository {
     @Override
     public boolean save(Transaction transaction) {
         return transactionDAO.save(transaction);
+    }
+
+    public void saveAll(List<Transaction> transactions) {
+        transactionDAO.saveAll(transactions);
     }
 }

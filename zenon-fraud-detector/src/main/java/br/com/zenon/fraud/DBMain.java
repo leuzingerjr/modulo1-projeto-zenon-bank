@@ -11,8 +11,7 @@ public class DBMain {
 
         List<Transaction> transactionList = ti.read("data\\PS_20174392719_1491204439457_log.csv");
         long startTime = System.nanoTime();
-        transactionList
-                .forEach(transactionSQLRepository::save);
+        transactionList.forEach(transactionSQLRepository::save);
         long estimatedTime = System.nanoTime() - startTime;
         System.out.println("Duration (ms): " + estimatedTime/1_000_000.0);
         System.out.println("Transactions saved successfully");

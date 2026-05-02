@@ -1,6 +1,8 @@
 services:
   db.zenonbank:
     image: mysql:9
+    command:
+      - --innodb_redo_log_capacity=1G
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: senha123
